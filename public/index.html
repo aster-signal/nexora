@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA AI — Institutional Signal Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070a0f',
+            panel: '#0e141d',
+            borderline: '#1e293b',
+            emeraldSignal: '#10b981',
+            crimsonSignal: '#f43f5e',
+            goldAccent: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-obsidian text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur border-b border-borderline">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-amber-500 flex items-center justify-center font-black text-obsidian text-lg">N</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-wide leading-none">NEXORA <span class="text-goldAccent">AI</span></h1>
+          <div class="flex items-center gap-1.5 text-[11px] text-emeraldSignal mt-0.5">
+            <span class="w-2 h-2 rounded-full bg-emeraldSignal animate-pulse"></span>
+            LIVE FEED
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticker Strip -->
+      <div id="tickerStrip" class="flex items-center gap-4 text-xs overflow-x-auto py-1">
+        <span class="text-slate-500">Loading prices…</span>
+      </div>
+
+      <!-- Auth Actions -->
+      <div id="authArea" class="flex items-center gap-2">
+        <button id="openLoginBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-borderline hover:border-slate-500">Log In</button>
+        <button id="openRegisterBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emeraldSignal text-obsidian hover:bg-emerald-400">Register</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-panel border border-borderline rounded-xl p-4">
+        <div class="text-xs text-slate-400 uppercase tracking-wider">Win Rate</div>
+        <div id="kpiWinRate" class="text-2xl font-bold text-emeraldSignal mt-1">—</div>
+      </div>
+      <div class="bg-panel border border-borderline rounded-xl p-4">
+        <div class="text-xs text-slate-400 uppercase tracking-wider">Active Signals</div>
+        <div id="kpiActive" class="text-2xl font-bold text-slate-100 mt-1">—</div>
+      </div>
+      <div class="bg-panel border border-borderline rounded-xl p-4">
+        <div class="text-xs text-slate-400 uppercase tracking-wider">Profitable Setups</div>
+        <div id="kpiWins" class="text-2xl font-bold text-goldAccent mt-1">—</div>
+      </div>
+      <div class="bg-panel border border-borderline rounded-xl p-4">
+        <div class="text-xs text-slate-400 uppercase tracking-wider">Avg Risk : Reward</div>
+        <div id="kpiAvgRR" class="text-2xl font-bold text-slate-100 mt-1">—</div>
+      </div>
+    </section>
+
+    <!-- FILTER & CONTROL BAR -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-panel border border-borderline rounded-xl p-3">
+      <div class="flex flex-wrap items-center gap-2" id="assetTabs">
+        <button data-asset="ALL" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-emeraldSignal text-obsidian">ALL</button>
+        <button data-asset="GOLD" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:bg-slate-800">GOLD</button>
+        <button data-asset="FOREX" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:bg-slate-800">FOREX</button>
+        <button data-asset="CRYPTO" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:bg-slate-800">CRYPTO</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <select id="statusFilter" class="bg-obsidian border border-borderline rounded-lg px-3 py-1.5 text-xs text-slate-200">
+          <option value="ALL">All Status</option>
+          <option value="ACTIVE">Active</option>
+          <option value="HIT_TP">Hit TP</option>
+          <option value="SL_HIT">Hit SL</option>
+          <option value="EXPIRED">Expired</option>
+        </select>
+
+        <button id="openAnalyzeBtn" class="px-4 py-1.5 text-xs font-bold rounded-lg bg-gradient-to-r from-amber-500 to-emerald-500 text-obsidian hover:opacity-90">
+          ⚡ Run AI Auto-Analyze
+        </button>
+      </div>
+    </section>
+
+    <!-- SIGNALS GRID -->
+    <section id="signalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="col-span-full text-center py-12 text-slate-500 text-sm">Loading live signals…</div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-panel border border-borderline rounded-2xl w-full max-w-sm p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 id="authTitle" class="text-lg font-bold">Log In</h2>
+        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <form id="authForm" class="space-y-3">
+        <input id="authEmail" type="email" required placeholder="Email address" class="w-full bg-obsidian border border-borderline rounded-lg px-3 py-2 text-sm" />
+        <input id="authPassword" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full bg-obsidian border border-borderline rounded-lg px-3 py-2 text-sm" />
+        <div id="authError" class="text-xs text-crimsonSignal hidden"></div>
+        <button type="submit" id="authSubmitBtn" class="w-full py-2 rounded-lg bg-emeraldSignal text-obsidian font-bold text-sm">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ANALYZE MODAL -->
+  <div id="analyzeModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-panel border border-borderline rounded-2xl w-full max-w-sm p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-bold">Run AI Auto-Analyze</h2>
+        <button onclick="closeModal('analyzeModal')" class="text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <form id="analyzeForm" class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-400">Symbol</label>
+          <select id="analyzeSymbol" class="w-full mt-1 bg-obsidian border border-borderline rounded-lg px-3 py-2 text-sm">
+            <option value="XAUUSD">XAUUSD (Gold)</option>
+            <option value="EURUSD">EURUSD (Forex)</option>
+            <option value="GBPUSD">GBPUSD (Forex)</option>
+            <option value="USDJPY">USDJPY (Forex)</option>
+            <option value="BTCUSDT">BTCUSDT (Crypto)</option>
+            <option value="ETHUSDT">ETHUSDT (Crypto)</option>
+            <option value="SOLUSDT">SOLUSDT (Crypto)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Timeframe</label>
+          <select id="analyzeTimeframe" class="w-full mt-1 bg-obsidian border border-borderline rounded-lg px-3 py-2 text-sm">
+            <option value="M15">M15</option>
+            <option value="H1" selected>H1</option>
+            <option value="H4">H4</option>
+          </select>
+        </div>
+        <div id="analyzeMsg" class="text-xs hidden"></div>
+        <button type="submit" id="analyzeSubmitBtn" class="w-full py-2 rounded-lg bg-goldAccent text-obsidian font-bold text-sm">
+          Analyze Live Market
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHART & DETAIL DRAWER MODAL -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-panel border border-borderline rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 id="detailTitle" class="text-lg font-bold">Signal Detail</h2>
+        <button onclick="closeModal('detailModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div id="tvChartContainer" class="w-full h-[380px] rounded-xl overflow-hidden border border-borderline bg-obsidian"></div>
+      <div id="detailBody" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
