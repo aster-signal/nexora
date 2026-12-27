@@ -10,7 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "nexora-ai-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "c19f8901-6550-4834-b98a-5fb1bafd1f55"
 
 [triggers]
 crons = ["*/15 * * * *"]
