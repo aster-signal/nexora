@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
 import { Icon } from './components/Icon';
 import { TradingTerminal } from './components/TradingTerminal';
